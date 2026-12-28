@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alphadecay"
+version = "0.1.0"
+description = "An honest test of equity momentum in India and the US: costs, post-publication decay, ML vs momentum, crash management and overfitting diagnostics."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26", "pandas>=2.2", "scipy>=1.11", "scikit-learn>=1.4",
+  "matplotlib>=3.8", "linearmodels>=6.0", "yfinance>=0.2.50", "pyarrow>=14", "tabulate>=0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

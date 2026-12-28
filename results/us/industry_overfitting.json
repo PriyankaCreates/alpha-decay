@@ -1,0 +1,13 @@
+{
+  "pbo": {
+    "pbo": 0.15244755244755245,
+    "n_combinations": 12870,
+    "median_logit": 0.8754687373539001,
+    "mean_oos_sr_of_is_winner_ann": 0.2563457553623018
+  },
+  "best_variant": "J12K3",
+  "best_sharpe_ann": 0.3339580174794022,
+  "psr": 0.9963516350649455,
+  "dsr": 0.7369120860686267,
+  "n_trials": 16
+}

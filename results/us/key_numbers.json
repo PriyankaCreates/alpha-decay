@@ -1,0 +1,82 @@
+{
+  "data_source": "snapshot",
+  "start": "1949-01",
+  "end": "2017-03",
+  "umd_full_mean_pct": 0.6977289377289375,
+  "umd_pre_mean_pct": 0.8512429378531073,
+  "umd_post_mean_pct": 0.41468749999999976,
+  "umd_pre_sharpe": 0.9468008560145522,
+  "umd_post_sharpe": 0.28609272135747243,
+  "umd_post_t": 1.3285286867029829,
+  "rebuilt_corr": 0.971004242704484,
+  "industry_12_1_turnover": 0.8368442792234614,
+  "industry_12_1_breakeven_bps": 47.11994076999011,
+  "industry_pbo": 0.15244755244755245,
+  "industry_best_variant": "J12K3",
+  "industry_best_sharpe": 0.3339580174794022,
+  "industry_best_psr": 0.9963516350649455,
+  "industry_best_dsr": 0.7369120860686267,
+  "umd_psr": 0.9999944511192679,
+  "industry_ml": {
+    "Momentum 12-1": {
+      "sharpe": 0.26272370084885255,
+      "ic": 0.05656021111144957
+    },
+    "Ridge (linear ML)": {
+      "sharpe": 0.3136896311583602,
+      "ic": 0.0855118509212709
+    },
+    "Gradient boosting": {
+      "sharpe": 0.42853415080545776,
+      "ic": 0.08424278953993906
+    }
+  },
+  "industry_ml_configs": 7,
+  "bear_up_mean_pct": -3.3164814814814805,
+  "bull_mean_pct": 0.8894337016574584,
+  "crash_auc_logit": 0.5759675597987886,
+  "crash_auc_gbm": 0.5920507819183521,
+  "crash_managed": {
+    "Plain UMD": {
+      "sharpe": 0.5502594451360996,
+      "maxdd": -57.564191146472865,
+      "worst": -34.58,
+      "post_pub_sharpe": 0.29431867449841664,
+      "alpha_vs_umd_ann_pct": -8.26701849230455e-15,
+      "t_alpha": -5.607013146534568
+    },
+    "Vol-scaled (Barroso-Santa-Clara)": {
+      "sharpe": 0.7345354111042852,
+      "maxdd": -28.722476603778404,
+      "worst": -16.576369900639428,
+      "post_pub_sharpe": 0.5384057644523119,
+      "alpha_vs_umd_ann_pct": 3.0673407062820983,
+      "t_alpha": 3.125964748520239
+    },
+    "Dynamic (Daniel-Moskowitz)": {
+      "sharpe": 0.775315285764505,
+      "maxdd": -34.62808178890303,
+      "worst": -23.931218098791085,
+      "post_pub_sharpe": 0.6687428259229555,
+      "alpha_vs_umd_ann_pct": 6.483575535986125,
+      "t_alpha": 3.410533263311901
+    },
+    "Crash model: logistic": {
+      "sharpe": 0.6721858489761651,
+      "maxdd": -43.90222697457058,
+      "worst": -25.009999999999998,
+      "post_pub_sharpe": 0.38568060347197025,
+      "alpha_vs_umd_ann_pct": 1.8441632906082903,
+      "t_alpha": 3.0184285079633737
+    },
+    "Crash model: gradient boosting": {
+      "sharpe": 0.6110837768827556,
+      "maxdd": -41.674398975100665,
+      "worst": -18.90391105122699,
+      "post_pub_sharpe": 0.36891285770017507,
+      "alpha_vs_umd_ann_pct": 1.080654129530151,
+      "t_alpha": 1.9886384848798293
+    }
+  },
+  "crash_oos_start": "1961-01"
+}

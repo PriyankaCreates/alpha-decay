@@ -1,0 +1,190 @@
+# Alpha Decay
+
+**How fast does a famous edge fade? Does stock momentum still pay once you count real trading costs, check what happened after the paper came out, and stop fooling yourself with overfitting? And can machine learning beat it? A head-to-head of India and the US.**
+
+![After real trading costs, plain momentum beats ML in India. In US large caps, little works.](figures/headline.png)
+
+## Headline findings
+
+1. **Momentum is alive in India and close to dead in US large caps.** On 499 NIFTY 500 stocks (2003 to 2026) a decile long-short momentum portfolio earns a Sharpe ratio of 0.62 before costs and 0.36 after Indian costs (STT, stamp duty, exchange fees, GST and liquidity-tiered impact). On 345 US large caps over the same years it earns 0.13 before costs and 0.02 after.
+2. **Momentum's US premium roughly halved after it was published.** On Ken French's UMD factor, the average return fell from 0.85% a month before Jegadeesh and Titman (1993) to 0.41% after, and to 0.14% a month since 2000 (t = 0.4). The Sharpe ratio went from 0.95 to 0.29.
+3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs their Sharpe ratios are -0.09 and -0.30 against 0.34 for plain momentum. Smoothing the ML signal to cut turnover helps (0.05) but does not close the gap. In US large caps the smoothed model reaches 0.23, but its deflated Sharpe ratio is only 0.42, so it is not distinguishable from luck.
+4. **Crashes are partly predictable, and simple rules beat ML at managing them.** Momentum loses 3.3% a month on average when a bear market rebounds (vs +0.9% in normal times). Out of sample since 1961, a crash classifier reaches an AUC of only 0.58 to 0.59, while plain volatility scaling lifts UMD's Sharpe from 0.55 to 0.73 and halves the worst drawdown (from -58% to -29%). In India, the same rule cuts the worst drawdown from -81% to -61%.
+5. **Searching over parameters inflates results.** Across 16 industry-momentum variants, the best one has a probabilistic Sharpe ratio of 0.996, but a deflated Sharpe ratio of 0.74 once you account for the 16 tries. The probability of backtest overfitting is 0.15.
+
+Every number above comes from code in this repo, run on real data. See [What ran on what data](#what-ran-on-what-data).
+
+## Why this project
+
+Quant researchers publish papers saying "this pattern predicts returns". Most portfolio repos stop at reproducing the backtest. This one asks the questions a quant desk would ask next:
+
+- Does it survive **realistic, market-specific costs**? India's STT alone is 10 bp on each side of a delivery trade.
+- Does it survive **publication**? (McLean and Pontiff, 2016, find anomaly returns fall by about a third after publication.)
+- Does **ML** add anything once you evaluate it strictly out of sample and pay for its turnover?
+- Can you **see crashes coming**, and does acting on that help after costs?
+- How much of a "good" result is **selection from many tries**?
+
+## What ran on what data
+
+| Part | Data | Ran here? |
+|---|---|---|
+| US momentum factor, publication decay, crash model, industry momentum, overfitting tests | Ken French Data Library, Jan 1949 to Mar 2017 (snapshot bundled with `linearmodels`) | Yes, real data |
+| India stock-level momentum, costs, ML vs momentum, crash management | Yahoo Finance daily prices for today's NIFTY 500 members (list from NSE), 2000 to Dec 2026 | Yes, real data |
+| US stock-level momentum and ML | Yahoo Finance daily prices for 345 of today's US large caps | Yes, real data |
+
+`make us` downloads the latest French files when the Dartmouth site is reachable and falls back to the 1949-2017 snapshot otherwise. The committed US factor results use the snapshot.
+
+## Method
+
+**Signal.** 12-1 momentum: the cumulative return over months t-11 to t-1, skipping the most recent month because of short-term reversal (Jegadeesh 1990). Stocks are sorted into deciles each month: long the top decile, short the bottom, equal weighted. Jegadeesh-Titman overlapping holdings (K = 3, 6, 12) are supported. Industry momentum uses the 12 Fama-French industries, long the top 3 and short the bottom 3.
+
+**Costs.** Charged on traded notional, split into buys and sells:
+
+| | US large caps | India (NSE delivery) |
+|---|---|---|
+| Statutory | ~0.3 bp sell-side (SEC + FINRA fees) | STT 10 bp each side, stamp duty 1.5 bp buy-side, NSE 0.3 bp, SEBI 0.01 bp, GST on fees |
+| Spread and impact (one-way, by trailing traded value) | 5 / 15 / 40 bp | 10 / 30 / 75 bp |
+| Average cost drag of decile long-short | 22 bp a month | 56 bp a month |
+
+India-specific frictions are also modelled: stocks that closed locked at a 5/10/20% circuit band at a rebalance are frozen at their old weight (0.7% of stock-months), and a long-only version is reported because retail investors cannot easily short Indian stocks overnight.
+
+**ML.** Seven cross-sectionally ranked price features (12-1, 6-1 and 3-1 momentum, last month's return, 36-13 month reversal, 12-month volatility, distance from the 12-month high) predict next month's cross-sectional return rank. Models are re-fit every 12 months on an expanding window. Training samples whose labels overlap the test period are purged, a one-month embargo follows, and hyper-parameters are chosen by purged K-fold CV inside each training window (López de Prado, 2018). Predictions are traded with exactly the same portfolio rules and costs as plain momentum.
+
+**Crash model.** Ex-ante state variables (24-month market return, bear-market flag, market and momentum volatility, momentum drawdown) feed a logistic regression and a gradient-boosted classifier that predict whether next month is in momentum's worst decile. These are compared with volatility scaling (Barroso and Santa-Clara, 2015) and the Daniel and Moskowitz (2016) dynamic rule, all estimated on expanding windows only, with a 10 bp cost on every change of exposure.
+
+**Honest evaluation.** Newey-West t-statistics, probabilistic and deflated Sharpe ratios (Bailey and López de Prado, 2012, 2014) using the number of configurations actually tried, the probability of backtest overfitting via combinatorially symmetric cross-validation (Bailey et al., 2017), break-even costs, sub-period and regime splits.
+
+## Results
+
+### 1. US momentum before and after publication (Ken French UMD)
+
+| Period | Mean % / month | Sharpe | NW t | FF3 alpha % / yr | Max drawdown % |
+|---|---:|---:|---:|---:|---:|
+| 1949-2017 | 0.70 | 0.62 | 5.1 | 10.9 | -58 |
+| JT sample 1965-89 | 0.83 | 0.81 | 4.3 | 12.1 | -20 |
+| Before publication (to Mar 1993) | 0.85 | 0.95 | 6.8 | 11.6 | -20 |
+| After publication (Apr 1993 on) | 0.41 | 0.29 | 1.3 | 8.6 | -58 |
+| Since 2000 | 0.14 | 0.09 | 0.4 | 3.9 | -58 |
+
+A from-scratch rebuild of UMD from the size-by-momentum portfolios correlates 0.97 with the official factor. For context, Jegadeesh and Titman (1993) report about 1% a month for their 6-month/6-month strategy over 1965-89, on decile portfolios that are more extreme than UMD.
+
+![UMD vs market](figures/us_umd_cumulative.png)
+
+### 2. India vs US at the stock level (decile long-short, after costs)
+
+| | India gross | India net | US gross | US net |
+|---|---:|---:|---:|---:|
+| Sharpe ratio | 0.62 | 0.36 | 0.13 | 0.02 |
+| Annual return % | 16.2 | 9.5 | 3.2 | 0.5 |
+| Break-even one-way cost (bp) | 121 | | 23 | |
+| Sharpe to 2015 / since 2016 (net) | | 0.04 / 0.92 | | 0.05 / 0.00 |
+| Long-only top decile minus equal-weight universe, Sharpe (net) | | 0.55 | | 0.27 |
+| Worst month % | -60 (May 2009) | | -44 (Apr 2009) | |
+
+Two things stand out. India's momentum premium is large enough to survive costs roughly three times higher than the US (break-even 121 bp vs 23 bp), but nearly all of it came after 2015. And both markets share the same crash: the 2009 rebound, when beaten-down stocks rallied hardest.
+
+### 3. ML vs momentum, out of sample, after costs
+
+| India (Nov 2005 to Dec 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
+|---|---:|---:|---:|---:|---:|
+| Momentum 12-1 | **0.34** | 0.59 | 0.05 | 1.1 | 0.42 |
+| Ridge | -0.09 | 0.41 | 0.04 | 2.1 | 0.01 |
+| Gradient boosting | -0.30 | 0.36 | 0.04 | 2.2 | 0.00 |
+| Gradient boosting, 3-month smoothed | 0.05 | 0.40 | 0.04 | 1.2 | 0.06 |
+
+| US large caps (May 2005 to Dec 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
+|---|---:|---:|---:|---:|---:|
+| Momentum 12-1 | -0.04 | 0.07 | 0.00 | 1.1 | 0.07 |
+| Ridge | -0.23 | 0.11 | 0.01 | 2.6 | 0.01 |
+| Gradient boosting | 0.03 | 0.44 | 0.01 | 2.7 | 0.12 |
+| Gradient boosting, 3-month smoothed | **0.23** | 0.46 | 0.02 | 1.6 | 0.42 |
+
+On the 12 US industries over 1959-2017 the picture is kinder to ML: gradient boosting reaches a net Sharpe of 0.43 against 0.26 for industry momentum (deflated SR 0.99). ML helps most where the cross-section is small, the signal is slow and turnover is cheap, and least where costs are high.
+
+### 4. Momentum crashes
+
+| Market state (US, 1949-2017) | UMD mean % next month | Worst month % |
+|---|---:|---:|
+| Normal (market up over past 24 months) | +0.89 | -25 |
+| Bear market (down over 24 months) | -0.74 | -35 |
+| Bear market and the market rises next month | **-3.32** | -35 |
+
+| Exposure rule (out of sample, 1961-2017) | Sharpe | Max drawdown % | Worst month % | Sharpe after 1993 | Alpha vs UMD % / yr (t) |
+|---|---:|---:|---:|---:|---:|
+| Plain UMD | 0.55 | -58 | -35 | 0.29 | |
+| Volatility scaled | 0.73 | **-29** | **-17** | 0.54 | 3.1 (3.1) |
+| Daniel-Moskowitz dynamic | **0.78** | -35 | -24 | **0.67** | 6.5 (3.4) |
+| Crash classifier, logistic | 0.67 | -44 | -25 | 0.39 | 1.8 (3.0) |
+| Crash classifier, gradient boosting | 0.61 | -42 | -19 | 0.37 | 1.1 (2.0) |
+
+![Crash management](figures/us_crash_managed.png)
+
+### 5. How much is luck? Overfitting diagnostics
+
+Sixteen industry-momentum variants (formation 3/6/9/12 months by holding 1/3/6/12 months):
+
+- Best variant: 12-month formation, 3-month holding, net Sharpe 0.33.
+- Probabilistic Sharpe ratio 0.996 taken alone, but **deflated Sharpe ratio 0.74** after 16 tries.
+- Probability of backtest overfitting (CSCV, 12,870 splits): **0.15**. The in-sample winner's average out-of-sample Sharpe is 0.26.
+
+![Parameter grid](figures/us_industry_grid.png)
+
+## Limitations and where it breaks
+
+- **Survivorship bias.** Stock-level universes are *today's* NIFTY 500 and US large caps. The equal-weight India universe returns 26% a year against 13.5% for the NIFTY 500 index over the same months, which shows how much survivors flatter long-only numbers. Long-short results are less affected, but the direction of the bias is not certain: missing delisted losers can flatter or hurt the short leg. A point-in-time membership file plugs straight into the code (`membership` mask, delisting returns default to -30%).
+- **Costs are assumptions.** Statutory Indian charges are as of late 2024. Impact tiers are reasonable defaults, not estimates from order-book data. Cost sensitivity tables are in `results/*/cost_sensitivity.md`.
+- **Shorting in India.** The long-short version needs stock futures or securities lending, which only cover a few hundred stocks. The long-only excess return is the more realistic number.
+- **Circuit limits** are inferred from closing prices only. With daily high and low data the flag can be made exact.
+- **US factor data ends in March 2017** in the bundled snapshot; `make us` uses the live files when the site is reachable.
+- **ML is deliberately simple:** price features only, no fundamentals, no transaction-cost-aware objective. A turnover penalty in the loss is the obvious next step.
+
+## Reproduce
+
+```bash
+pip install -r requirements.txt
+make test        # 24 unit tests, including a synthetic market with planted momentum
+make us          # US factor-level study (Ken French data)
+make data        # download NIFTY 500 + US large-cap daily prices (Yahoo Finance)
+make india       # India stock-level study
+make us-stocks   # US stock-level study
+make headline    # figures/headline.png
+make paper       # paper/research_note.pdf (needs pandoc and LibreOffice)
+```
+
+Raw price data is not committed (Yahoo Finance terms); `make data` rebuilds it. Set `ALPHADECAY_DATA_DIR` to keep it elsewhere.
+
+## Repo layout
+
+```
+src/alphadecay/
+  signals.py      momentum and ML features (no look-ahead: a signal dated t trades t+1)
+  backtest.py     decile sorts, JT overlapping holdings, circuit freezes, delistings
+  costs.py        US and India cost models, break-even costs
+  ml.py           walk-forward training, purged and embargoed K-fold CV
+  crash.py        crash state variables, crash classifiers, exposure rules
+  evaluation.py   Sharpe, NW t-stats, alphas, PSR, deflated Sharpe, PBO (CSCV)
+  data.py         Ken French, NSE and Yahoo loaders, liquidity buckets, circuit flags
+  synthetic.py    simulated markets with known momentum, for tests
+scripts/          one script per study, plus the headline chart
+results/          every table as .md and .csv, plus key_numbers.json per study
+figures/          charts used here and in the research note
+paper/            four-page research note (markdown source and PDF)
+tests/            pytest suite
+```
+
+## References
+
+- Jegadeesh, N. and Titman, S. (1993). Returns to buying winners and selling losers. *Journal of Finance* 48(1).
+- Carhart, M. (1997). On persistence in mutual fund performance. *Journal of Finance* 52(1).
+- Moskowitz, T. and Grinblatt, M. (1999). Do industries explain momentum? *Journal of Finance* 54(4).
+- Barroso, P. and Santa-Clara, P. (2015). Momentum has its moments. *Journal of Financial Economics* 116(1).
+- Daniel, K. and Moskowitz, T. (2016). Momentum crashes. *Journal of Financial Economics* 122(2).
+- McLean, R. D. and Pontiff, J. (2016). Does academic research destroy stock return predictability? *Journal of Finance* 71(1).
+- Bailey, D. and López de Prado, M. (2014). The deflated Sharpe ratio. *Journal of Portfolio Management* 40(5).
+- Bailey, D., Borwein, J., López de Prado, M. and Zhu, Q. (2017). The probability of backtest overfitting. *Journal of Computational Finance* 20(4).
+- López de Prado, M. (2018). *Advances in Financial Machine Learning*. Wiley.
+- Gu, S., Kelly, B. and Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies* 33(5).
+
+## License
+
+MIT. Data belongs to its providers (Kenneth R. French Data Library, NSE Indices, Yahoo Finance).

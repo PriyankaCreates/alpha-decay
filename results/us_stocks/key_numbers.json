@@ -1,0 +1,89 @@
+{
+  "market": "US (large caps)",
+  "stocks": 345,
+  "signal_start": "2001-01",
+  "end": "2026-12",
+  "bad_prints_removed": 2,
+  "cost_model": "us_equities",
+  "round_trip_statutory_bps": 0.3,
+  "mom_gross_sharpe": 0.12891770667794705,
+  "mom_net_sharpe": 0.019980973528542455,
+  "mom_net_ann_pct": 0.49567572331458976,
+  "mom_turnover": 1.1558729180312108,
+  "mom_breakeven_bps": 23.0503816949255,
+  "mom_avg_cost_bps_month": 22.512680923825155,
+  "longonly_excess_sharpe": 0.2698197163706466,
+  "longonly_excess_ann_pct": 3.13497137469392,
+  "longonly_breakeven_bps": 64.90053036960578,
+  "mom_net_sharpe_first_half": 0.050437741001951295,
+  "mom_net_sharpe_since_2016": -0.00149580306930869,
+  "oos_start": "2005-05",
+  "ml_configs_tried": 8,
+  "ml_halves": {
+    "Momentum 12-1": {
+      "to_2015": -0.060158155192506696,
+      "since_2016": -0.00149580306930869
+    },
+    "Ridge": {
+      "to_2015": -0.22964953174417735,
+      "since_2016": -0.2449142298685867
+    },
+    "Gradient boosting": {
+      "to_2015": 0.028717278775348853,
+      "since_2016": 0.003973600071436782
+    },
+    "Gradient boosting, 3m smoothed": {
+      "to_2015": 0.18560382499048106,
+      "since_2016": 0.2568442054457953
+    }
+  },
+  "ml": {
+    "Momentum 12-1": {
+      "net_sharpe": -0.04419736052698206,
+      "gross_sharpe": 0.0687867271660857,
+      "ic": -0.0025686809918786333,
+      "turnover": 1.1334274678181528,
+      "breakeven_bps": 10.823275728968742,
+      "dsr": 0.06576135293208366,
+      "maxdd": -83.78384836435606
+    },
+    "Ridge": {
+      "net_sharpe": -0.2282522541686173,
+      "gross_sharpe": 0.10940676249652537,
+      "ic": 0.007757224646341596,
+      "turnover": 2.5693699470427727,
+      "breakeven_bps": 6.8201260589582064,
+      "dsr": 0.01006340829534926,
+      "maxdd": -75.41727012268493
+    },
+    "Gradient boosting": {
+      "net_sharpe": 0.02564858140528315,
+      "gross_sharpe": 0.43572675235968855,
+      "ic": 0.012584100241577988,
+      "turnover": 2.659937136337932,
+      "breakeven_bps": 21.127492976717825,
+      "dsr": 0.11995788878420921,
+      "maxdd": -37.31589924293728
+    },
+    "Gradient boosting, 3m smoothed": {
+      "net_sharpe": 0.2327014216042671,
+      "gross_sharpe": 0.46175052523537874,
+      "ic": 0.015073503275078953,
+      "turnover": 1.6059335631130347,
+      "breakeven_bps": 39.80518241000865,
+      "dsr": 0.41506254327439357,
+      "maxdd": -40.61651557751629
+    }
+  },
+  "volscaled_sharpe": 0.1483304054884386,
+  "plain_sharpe_same_period": -0.037677882280170646,
+  "plain_maxdd": -83.78384836435605,
+  "volscaled_maxdd": -68.20932783282205,
+  "worst_months": {
+    "2009-04": -44.106574218415304,
+    "2002-11": -23.580713788546696,
+    "2020-11": -22.625618536911887,
+    "2009-03": -20.4762090858749,
+    "2001-11": -19.0562786961556
+  }
+}

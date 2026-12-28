@@ -1,0 +1,33 @@
+PY ?= python3
+
+.PHONY: install test data us india us-stocks synthetic headline paper all
+
+install:
+	$(PY) -m pip install -r requirements.txt
+
+test:
+	$(PY) -m pytest -q
+
+data:              ## download NIFTY 500 + US large-cap daily prices (Yahoo Finance)
+	$(PY) scripts/download_data.py --market both
+
+us:                ## US factor-level study on Ken French data (no download needed)
+	$(PY) scripts/run_us.py
+
+india:             ## India stock-level study (needs `make data`)
+	$(PY) scripts/run_stocks.py --market india
+
+us-stocks:         ## US stock-level study (needs `make data`)
+	$(PY) scripts/run_stocks.py --market us
+
+synthetic:         ## engine dry run on a simulated market with planted momentum
+	$(PY) scripts/run_stocks.py --market synthetic --quick
+
+headline:
+	$(PY) scripts/make_headline.py
+
+paper:             ## research note -> paper/research_note.pdf (needs pandoc + LibreOffice)
+	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
+	soffice --headless --convert-to pdf research_note.docx >/dev/null
+
+all: test us data india us-stocks headline
