@@ -12,9 +12,9 @@
 | Out of sample, after costs: net Sharpe | India (NIFTY 500) | US (large caps) |
 |---|---:|---:|
 | Momentum 12-1 | 0.33 | -0.06 |
-| Ridge | -0.09 | -0.24 |
-| Gradient boosting | -0.23 | 0.08 |
-| Gradient boosting, 3m smoothed | 0.06 | 0.22 |
+| Ridge | -0.09 | -0.25 |
+| Gradient boosting | -0.24 | 0.03 |
+| Gradient boosting, 3m smoothed | 0.10 | 0.19 |
 | Months out of sample | 2005-11 to 2026-11 | 2005-05 to 2026-11 |
 <!-- latest:end -->
 

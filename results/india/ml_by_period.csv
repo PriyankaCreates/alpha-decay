@@ -1,5 +1,5 @@
 ,to_2015,since_2016
 Momentum 12-1,-0.045378,0.901073
-Ridge,-0.172917,0.027337
-Gradient boosting,-0.503643,0.039503
-"Gradient boosting, 3m smoothed",-0.275395,0.3894
+Ridge,-0.168203,0.024935
+Gradient boosting,-0.432947,-0.038211
+"Gradient boosting, 3m smoothed",-0.151927,0.383485
