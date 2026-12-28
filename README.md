@@ -7,7 +7,7 @@
 ![After real trading costs, plain momentum beats ML in India. In US large caps, little works.](figures/headline.png)
 
 <!-- latest:start -->
-**Last refreshed 2026-12-28** (prices through 2026-12-28). The chart and this table update weekly via GitHub Actions; the strategy itself still rebalances monthly, so numbers move when a month completes.
+**Last refreshed 2026-12-28** (prices through 2026-12-28). The chart and this table update via a weekly GitHub Action; the strategy itself still rebalances monthly, so numbers move when a month completes.
 
 | Out of sample, after costs: net Sharpe | India (NIFTY 500) | US (large caps) |
 |---|---:|---:|
@@ -22,7 +22,7 @@
 
 1. **Momentum is alive in India and close to dead in US large caps.** On 499 NIFTY 500 stocks (2003 to 2026) a decile long-short momentum portfolio earns a Sharpe ratio of 0.61 before costs and 0.35 after Indian costs (STT, stamp duty, exchange fees, GST and liquidity-tiered impact). On 345 US large caps over the same years it earns 0.12 before costs and 0.01 after.
 2. **Momentum's US premium roughly halved after it was published.** On Ken French's UMD factor, the average return fell from 0.85% a month before Jegadeesh and Titman (1993) to 0.41% after, and to 0.14% a month since 2000 (t = 0.4). The Sharpe ratio went from 0.95 to 0.29.
-3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs their Sharpe ratios are -0.09 and -0.23 against 0.33 for plain momentum. Smoothing the ML signal to cut turnover helps (0.06) but does not close the gap. In US large caps the smoothed model reaches 0.22, but its deflated Sharpe ratio is only 0.37, so it is not distinguishable from luck.
+3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs ridge earns a Sharpe ratio of about -0.1 and boosting about -0.2 to -0.4, against 0.33 for plain momentum. Smoothing the ML signal to cut turnover helps (0.05 to 0.10) but does not close the gap. In US large caps the smoothed model reaches about 0.2, but its deflated Sharpe ratio stays below 0.45, so it is not distinguishable from luck.
 4. **Crashes are partly predictable, and simple rules beat ML at managing them.** Momentum loses 3.3% a month on average when a bear market rebounds (vs +0.9% in normal times). Out of sample since 1961, a crash classifier reaches an AUC of only 0.58 to 0.59, while plain volatility scaling lifts UMD's Sharpe from 0.55 to 0.73 and halves the worst drawdown (from -58% to -29%). In India, the same rule cuts the worst drawdown from -81% to -61%.
 5. **Searching over parameters inflates results.** Across 16 industry-momentum variants, the best one has a probabilistic Sharpe ratio of 0.996, but a deflated Sharpe ratio of 0.74 once you account for the 16 tries. The probability of backtest overfitting is 0.15.
 
@@ -101,19 +101,19 @@ Two things stand out. India's momentum premium is large enough to survive costs 
 
 | India (Nov 2005 to Nov 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
 |---|---:|---:|---:|---:|---:|
-| Momentum 12-1 | **0.33** | 0.58 | 0.05 | 1.1 | 0.46 |
+| Momentum 12-1 | **0.33** | 0.58 | 0.05 | 1.1 | 0.45 |
 | Ridge | -0.09 | 0.40 | 0.04 | 2.1 | 0.02 |
-| Gradient boosting | -0.23 | 0.42 | 0.04 | 2.2 | 0.00 |
-| Gradient boosting, 3-month smoothed | 0.06 | 0.41 | 0.04 | 1.2 | 0.09 |
+| Gradient boosting | -0.24 | 0.47 | 0.04 | 2.3 | 0.00 |
+| Gradient boosting, 3-month smoothed | 0.10 | 0.45 | 0.04 | 1.3 | 0.12 |
 
 | US large caps (May 2005 to Nov 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
 |---|---:|---:|---:|---:|---:|
-| Momentum 12-1 | -0.06 | 0.06 | 0.00 | 1.1 | 0.06 |
-| Ridge | -0.24 | 0.10 | 0.01 | 2.6 | 0.01 |
-| Gradient boosting | 0.08 | 0.49 | 0.01 | 2.7 | 0.16 |
-| Gradient boosting, 3-month smoothed | **0.22** | 0.45 | 0.02 | 1.6 | 0.37 |
+| Momentum 12-1 | -0.06 | 0.06 | 0.00 | 1.1 | 0.07 |
+| Ridge | -0.25 | 0.09 | 0.01 | 2.6 | 0.01 |
+| Gradient boosting | 0.03 | 0.44 | 0.01 | 2.7 | 0.14 |
+| Gradient boosting, 3-month smoothed | **0.19** | 0.41 | 0.01 | 1.6 | 0.36 |
 
-The boosted model is fragile in a telling way: on a different machine its CV-chosen settings flip and its India net Sharpe moves between -0.38 and -0.23, yet it stays below plain momentum in every run. The weekly Action pins library versions so results only move when the data does.
+The ML rows are fragile in a telling way. Yahoo's adjusted prices differ in the seventh digit between downloads, and that alone is enough to flip which stocks sit at a decile edge and which settings CV picks: across repeat runs the boosted model's India net Sharpe ranged from -0.38 to -0.23 while plain momentum stayed at 0.33. ML stays below momentum in every run. The weekly Action pins library versions and only commits when a new month completes.
 
 On the 12 US industries over 1959-2017 the picture is kinder to ML: gradient boosting reaches a net Sharpe of 0.43 against 0.26 for industry momentum (deflated SR 0.99). ML helps most where the cross-section is small, the signal is slow and turnover is cheap, and least where costs are high.
 

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 2 * * 0"   # Sundays 02:00 UTC (07:30 IST)
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Commit even if no new month has completed"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -45,15 +50,22 @@ jobs:
       - name: Headline chart
         run: python scripts/make_headline.py
 
-      - name: Commit only if results changed
+      - name: Commit only when a new month has completed
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
-          if git diff --quiet -- results figures; then
-            echo "No change in results; nothing to commit."
+          # Yahoo's adjusted prices wobble slightly between downloads, which can
+          # nudge the ML rows. Only commit when the data gains a completed month.
+          NEW=$(python -c "import json;print(','.join(json.load(open(f'results/{m}/key_numbers.json'))['end'] for m in ('india','us_stocks')))")
+          OLD=$(for m in india us_stocks; do git show HEAD:results/$m/key_numbers.json | python -c "import json,sys;print(json.load(sys.stdin)['end'])"; done | paste -sd, -)
+          echo "completed months: committed=$OLD new=$NEW"
+          if [ "$NEW" = "$OLD" ] && [ "$FORCE" != "true" ]; then
+            echo "No new completed month; nothing to commit."
             exit 0
           fi
           python scripts/update_readme.py
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git add results figures README.md
-          git commit -m "Weekly refresh: results through $(date -u +%Y-%m-%d)"
+          git commit -m "Monthly results update: data through $NEW" || exit 0
           git push

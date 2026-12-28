@@ -19,9 +19,9 @@ def block() -> str:
     through = max(d.get("prices_through", d["end"]) for d in data.values())
     lines = [
         START,
-        f"**Last refreshed {today}** (prices through {through}). The chart and this table update "
-        "weekly via GitHub Actions; the strategy itself still rebalances monthly, so numbers move "
-        "when a month completes.",
+        f"**Last refreshed {today}** (prices through {through}). A GitHub Action checks for new data "
+        "every week; the strategy rebalances monthly, so this table and the chart update when a "
+        "month completes.",
         "",
         "| Out of sample, after costs: net Sharpe | " + " | ".join(lbl for _, lbl in MARKETS) + " |",
         "|---|" + "---:|" * len(MARKETS),
