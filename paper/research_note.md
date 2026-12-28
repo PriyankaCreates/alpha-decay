@@ -50,7 +50,7 @@ Momentum, buying recent winners and selling recent losers, is the most studied a
 
 Indian costs absorb about 40% of the gross premium, yet the premium is large enough to clear them. The caveat is timing: almost all of it arrived after 2015.
 
-**4.3 ML vs momentum.** In India (out of sample, November 2005 to November 2026) the models reach a rank IC of about 0.04, close to momentum's 0.05, and gross Sharpe ratios of 0.35 to 0.44 against 0.58. They turn over twice as much, and after costs ridge and boosting return Sharpe ratios of -0.09 and -0.38 against 0.33 for momentum. The smoothed variant reaches 0.08. In US large caps, where momentum itself has failed, the smoothed model earns 0.19 net, but its deflated Sharpe ratio of 0.35 (8 configurations tried) is far from significant. On the 12 US industries over 1959-2017, where turnover is cheap, boosting beats industry momentum (net Sharpe 0.43 vs 0.26; deflated SR 0.99).
+**4.3 ML vs momentum.** In India (out of sample, November 2005 to November 2026) the models reach a rank IC of about 0.04, close to momentum's 0.05, and gross Sharpe ratios of 0.40 to 0.42 against 0.58. They turn over twice as much, and after costs ridge and boosting return Sharpe ratios of -0.09 and -0.23 against 0.33 for momentum (the boosted figure ranges from -0.38 to -0.23 across machines, as its CV-chosen settings flip). The smoothed variant reaches 0.06. In US large caps, where momentum itself has failed, the smoothed model earns 0.22 net, but its deflated Sharpe ratio of 0.37 (8 configurations tried) is far from significant. On the 12 US industries over 1959-2017, where turnover is cheap, boosting beats industry momentum (net Sharpe 0.43 vs 0.26; deflated SR 0.99).
 
 **4.4 Crashes.** Momentum's losses concentrate in rebounds after bear markets: when the market has fallen over 24 months and then rises, UMD averages -3.3% a month, against +0.9% in normal times. Out of sample (1961-2017) the crash classifiers have AUCs of 0.58 and 0.59.
 
@@ -71,7 +71,7 @@ In India, volatility scaling of the stock-level strategy lifts the net Sharpe ra
 1. **Survivorship.** Today's index members are used throughout the stock-level tests. A point-in-time membership file would remove this; the code accepts one.
 2. **Costs are modelled, not measured.** Impact tiers are defaults. India's result survives doubling costs (net Sharpe 0.10) but not tripling them (-0.15).
 3. **Shorting.** Indian long-short momentum needs stock futures or securities lending, available for a few hundred names. The long-only excess return (net Sharpe 0.54) is the more realistic figure, but it is also the one most flattered by survivorship.
-4. **Short Indian history.** About 21 years out of sample, with the premium concentrated in one decade. The momentum strategy's own deflated Sharpe ratio is 0.34, so even the winner is not conclusive.
+4. **Short Indian history.** About 21 years out of sample, with the premium concentrated in one decade. The momentum strategy's own deflated Sharpe ratio is 0.46, so even the winner is not conclusive.
 5. **Simple ML.** Price features only and a squared-error objective that ignores costs. A cost-aware loss or a turnover penalty is the obvious next step, and the smoothed variant suggests it would help.
 
 # 6. Conclusion
