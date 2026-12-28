@@ -1,5 +1,5 @@
 ,to_2015,since_2016
-Momentum 12-1,-0.060158,-0.025717
-Ridge,-0.229145,-0.276505
-Gradient boosting,0.044339,0.063154
-"Gradient boosting, 3m smoothed",0.194327,0.166628
+Momentum 12-1,-0.060159,-0.025717
+Ridge,-0.229145,-0.272491
+Gradient boosting,-0.012893,0.136951
+"Gradient boosting, 3m smoothed",0.188408,0.222348

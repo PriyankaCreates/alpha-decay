@@ -13,8 +13,8 @@
 |---|---:|---:|
 | Momentum 12-1 | 0.33 | -0.06 |
 | Ridge | -0.09 | -0.24 |
-| Gradient boosting | -0.38 | 0.06 |
-| Gradient boosting, 3m smoothed | 0.08 | 0.19 |
+| Gradient boosting | -0.23 | 0.08 |
+| Gradient boosting, 3m smoothed | 0.06 | 0.22 |
 | Months out of sample | 2005-11 to 2026-11 | 2005-05 to 2026-11 |
 <!-- latest:end -->
 
