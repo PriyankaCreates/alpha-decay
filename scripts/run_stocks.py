@@ -38,6 +38,11 @@ def load(market):
     bench = {name: D.monthly_returns(close[[t]])[t] for name, t in BENCH[market].items() if t in close}
     close, volume = close.drop(columns=bench_cols), volume.drop(columns=bench_cols)
     r = D.monthly_returns(close)
+    last_day = close.index.max()
+    if (last_day + pd.offsets.BDay(1)).month == last_day.month:
+        # current month not finished: the strategy trades monthly, so drop it
+        r = r.iloc[:-1]
+        bench = {k: v.loc[: r.index[-1]] for k, v in bench.items()}
     return r, close, volume, bench
 
 
@@ -68,7 +73,8 @@ def main(market, min_train, quick):
     if market in ("india", "synthetic"):
         tradable = ~D.circuit_locked(close).reindex(r.index).fillna(False)
     key = {"market": LABEL[market], "stocks": int(r.shape[1]), "signal_start": f"{start:%Y-%m}",
-           "end": f"{r.index[-1]:%Y-%m}", "bad_prints_removed": n_bad, "cost_model": model.name,
+           "end": f"{r.index[-1]:%Y-%m}", "prices_through": f"{close.index.max():%Y-%m-%d}",
+           "bad_prints_removed": n_bad, "cost_model": model.name,
            "round_trip_statutory_bps": (model.buy + model.sell) * 1e4}
 
     mom = signals.momentum(r, 12, 1).where(eligible)

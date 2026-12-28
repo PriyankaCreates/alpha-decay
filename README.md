@@ -1,18 +1,32 @@
 # Alpha Decay
 
+[![Weekly refresh](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml/badge.svg)](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml) ![Last refreshed](https://img.shields.io/badge/last%20refreshed-2026--12--28-blue) ![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
+
 **How fast does a famous edge fade? Does stock momentum still pay once you count real trading costs, check what happened after the paper came out, and stop fooling yourself with overfitting? And can machine learning beat it? A head-to-head of India and the US.**
 
 ![After real trading costs, plain momentum beats ML in India. In US large caps, little works.](figures/headline.png)
 
+<!-- latest:start -->
+**Last refreshed 2026-12-28** (prices through 2026-12-28). The chart and this table update weekly via GitHub Actions; the strategy itself still rebalances monthly, so numbers move when a month completes.
+
+| Out of sample, after costs: net Sharpe | India (NIFTY 500) | US (large caps) |
+|---|---:|---:|
+| Momentum 12-1 | 0.33 | -0.06 |
+| Ridge | -0.09 | -0.24 |
+| Gradient boosting | -0.38 | 0.06 |
+| Gradient boosting, 3m smoothed | 0.08 | 0.19 |
+| Months out of sample | 2005-11 to 2026-11 | 2005-05 to 2026-11 |
+<!-- latest:end -->
+
 ## Headline findings
 
-1. **Momentum is alive in India and close to dead in US large caps.** On 499 NIFTY 500 stocks (2003 to 2026) a decile long-short momentum portfolio earns a Sharpe ratio of 0.62 before costs and 0.36 after Indian costs (STT, stamp duty, exchange fees, GST and liquidity-tiered impact). On 345 US large caps over the same years it earns 0.13 before costs and 0.02 after.
+1. **Momentum is alive in India and close to dead in US large caps.** On 499 NIFTY 500 stocks (2003 to 2026) a decile long-short momentum portfolio earns a Sharpe ratio of 0.61 before costs and 0.35 after Indian costs (STT, stamp duty, exchange fees, GST and liquidity-tiered impact). On 345 US large caps over the same years it earns 0.12 before costs and 0.01 after.
 2. **Momentum's US premium roughly halved after it was published.** On Ken French's UMD factor, the average return fell from 0.85% a month before Jegadeesh and Titman (1993) to 0.41% after, and to 0.14% a month since 2000 (t = 0.4). The Sharpe ratio went from 0.95 to 0.29.
-3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs their Sharpe ratios are -0.09 and -0.30 against 0.34 for plain momentum. Smoothing the ML signal to cut turnover helps (0.05) but does not close the gap. In US large caps the smoothed model reaches 0.23, but its deflated Sharpe ratio is only 0.42, so it is not distinguishable from luck.
+3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs their Sharpe ratios are -0.09 and -0.38 against 0.33 for plain momentum. Smoothing the ML signal to cut turnover helps (0.08) but does not close the gap. In US large caps the smoothed model reaches 0.19, but its deflated Sharpe ratio is only 0.35, so it is not distinguishable from luck.
 4. **Crashes are partly predictable, and simple rules beat ML at managing them.** Momentum loses 3.3% a month on average when a bear market rebounds (vs +0.9% in normal times). Out of sample since 1961, a crash classifier reaches an AUC of only 0.58 to 0.59, while plain volatility scaling lifts UMD's Sharpe from 0.55 to 0.73 and halves the worst drawdown (from -58% to -29%). In India, the same rule cuts the worst drawdown from -81% to -61%.
 5. **Searching over parameters inflates results.** Across 16 industry-momentum variants, the best one has a probabilistic Sharpe ratio of 0.996, but a deflated Sharpe ratio of 0.74 once you account for the 16 tries. The probability of backtest overfitting is 0.15.
 
-Every number above comes from code in this repo, run on real data. See [What ran on what data](#what-ran-on-what-data).
+Every number above comes from code in this repo, run on real data. Stock-level results use completed months only (through November 2026 at the first run). The findings and tables below describe that run; the headline chart and the table at the top refresh weekly. See [What ran on what data](#what-ran-on-what-data).
 
 ## Why this project
 
@@ -29,7 +43,7 @@ Quant researchers publish papers saying "this pattern predicts returns". Most po
 | Part | Data | Ran here? |
 |---|---|---|
 | US momentum factor, publication decay, crash model, industry momentum, overfitting tests | Ken French Data Library, Jan 1949 to Mar 2017 (snapshot bundled with `linearmodels`) | Yes, real data |
-| India stock-level momentum, costs, ML vs momentum, crash management | Yahoo Finance daily prices for today's NIFTY 500 members (list from NSE), 2000 to Dec 2026 | Yes, real data |
+| India stock-level momentum, costs, ML vs momentum, crash management | Yahoo Finance daily prices for today's NIFTY 500 members (list from NSE), 2000 to the latest completed month | Yes, real data |
 | US stock-level momentum and ML | Yahoo Finance daily prices for 345 of today's US large caps | Yes, real data |
 
 `make us` downloads the latest French files when the Dartmouth site is reachable and falls back to the 1949-2017 snapshot otherwise. The committed US factor results use the snapshot.
@@ -74,30 +88,30 @@ A from-scratch rebuild of UMD from the size-by-momentum portfolios correlates 0.
 
 | | India gross | India net | US gross | US net |
 |---|---:|---:|---:|---:|
-| Sharpe ratio | 0.62 | 0.36 | 0.13 | 0.02 |
-| Annual return % | 16.2 | 9.5 | 3.2 | 0.5 |
-| Break-even one-way cost (bp) | 121 | | 23 | |
-| Sharpe to 2015 / since 2016 (net) | | 0.04 / 0.92 | | 0.05 / 0.00 |
-| Long-only top decile minus equal-weight universe, Sharpe (net) | | 0.55 | | 0.27 |
+| Sharpe ratio | 0.61 | 0.35 | 0.12 | 0.01 |
+| Annual return % | 16.0 | 9.3 | 3.0 | 0.3 |
+| Break-even one-way cost (bp) | 119 | | 21 | |
+| Sharpe to 2015 / since 2016 (net) | | 0.04 / 0.90 | | 0.05 / -0.03 |
+| Long-only top decile minus equal-weight universe, Sharpe (net) | | 0.54 | | 0.26 |
 | Worst month % | -60 (May 2009) | | -44 (Apr 2009) | |
 
-Two things stand out. India's momentum premium is large enough to survive costs roughly three times higher than the US (break-even 121 bp vs 23 bp), but nearly all of it came after 2015. And both markets share the same crash: the 2009 rebound, when beaten-down stocks rallied hardest.
+Two things stand out. India's momentum premium is large enough to survive costs roughly three times higher than the US (break-even 119 bp vs 21 bp), but nearly all of it came after 2015. And both markets share the same crash: the 2009 rebound, when beaten-down stocks rallied hardest.
 
 ### 3. ML vs momentum, out of sample, after costs
 
-| India (Nov 2005 to Dec 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
+| India (Nov 2005 to Nov 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
 |---|---:|---:|---:|---:|---:|
-| Momentum 12-1 | **0.34** | 0.59 | 0.05 | 1.1 | 0.42 |
-| Ridge | -0.09 | 0.41 | 0.04 | 2.1 | 0.01 |
-| Gradient boosting | -0.30 | 0.36 | 0.04 | 2.2 | 0.00 |
-| Gradient boosting, 3-month smoothed | 0.05 | 0.40 | 0.04 | 1.2 | 0.06 |
+| Momentum 12-1 | **0.33** | 0.58 | 0.05 | 1.1 | 0.34 |
+| Ridge | -0.09 | 0.40 | 0.04 | 2.1 | 0.01 |
+| Gradient boosting | -0.38 | 0.35 | 0.04 | 2.3 | 0.00 |
+| Gradient boosting, 3-month smoothed | 0.08 | 0.44 | 0.04 | 1.3 | 0.05 |
 
-| US large caps (May 2005 to Dec 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
+| US large caps (May 2005 to Nov 2026) | Net Sharpe | Gross Sharpe | Rank IC | Turnover / month | Deflated SR |
 |---|---:|---:|---:|---:|---:|
-| Momentum 12-1 | -0.04 | 0.07 | 0.00 | 1.1 | 0.07 |
-| Ridge | -0.23 | 0.11 | 0.01 | 2.6 | 0.01 |
-| Gradient boosting | 0.03 | 0.44 | 0.01 | 2.7 | 0.12 |
-| Gradient boosting, 3-month smoothed | **0.23** | 0.46 | 0.02 | 1.6 | 0.42 |
+| Momentum 12-1 | -0.06 | 0.06 | 0.00 | 1.1 | 0.06 |
+| Ridge | -0.24 | 0.09 | 0.01 | 2.6 | 0.01 |
+| Gradient boosting | 0.06 | 0.47 | 0.01 | 2.7 | 0.17 |
+| Gradient boosting, 3-month smoothed | **0.19** | 0.42 | 0.01 | 1.6 | 0.35 |
 
 On the 12 US industries over 1959-2017 the picture is kinder to ML: gradient boosting reaches a net Sharpe of 0.43 against 0.26 for industry momentum (deflated SR 0.99). ML helps most where the cross-section is small, the signal is slow and turnover is cheap, and least where costs are high.
 
@@ -149,6 +163,7 @@ make india       # India stock-level study
 make us-stocks   # US stock-level study
 make headline    # figures/headline.png
 make paper       # paper/research_note.pdf (needs pandoc and LibreOffice)
+make refresh     # what the weekly GitHub Action runs: data, India, US stocks, chart, README
 ```
 
 Raw price data is not committed (Yahoo Finance terms); `make data` rebuilds it. Set `ALPHADECAY_DATA_DIR` to keep it elsewhere.
@@ -165,7 +180,8 @@ src/alphadecay/
   evaluation.py   Sharpe, NW t-stats, alphas, PSR, deflated Sharpe, PBO (CSCV)
   data.py         Ken French, NSE and Yahoo loaders, liquidity buckets, circuit flags
   synthetic.py    simulated markets with known momentum, for tests
-scripts/          one script per study, plus the headline chart
+scripts/          one script per study, the headline chart and the README updater
+.github/workflows weekly refresh (Sundays 02:00 UTC, or run it by hand from the Actions tab)
 results/          every table as .md and .csv, plus key_numbers.json per study
 figures/          charts used here and in the research note
 paper/            four-page research note (markdown source and PDF)

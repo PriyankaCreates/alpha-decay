@@ -1,0 +1,58 @@
+name: Weekly refresh
+
+on:
+  schedule:
+    - cron: "0 2 * * 0"   # Sundays 02:00 UTC (07:30 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Tests
+        run: python -m pytest -q
+
+      # Any failure below stops the job before the commit step, so a broken
+      # download or run never reaches the repo. Raw prices stay on the runner.
+      - name: Download fresh prices (Yahoo Finance, NSE list)
+        run: python scripts/download_data.py --market both
+
+      - name: India study
+        run: python scripts/run_stocks.py --market india
+
+      - name: US stock study
+        run: python scripts/run_stocks.py --market us
+
+      - name: Headline chart
+        run: python scripts/make_headline.py
+
+      - name: Commit only if results changed
+        run: |
+          if git diff --quiet -- results figures; then
+            echo "No change in results; nothing to commit."
+            exit 0
+          fi
+          python scripts/update_readme.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add results figures README.md
+          git commit -m "Weekly refresh: results through $(date -u +%Y-%m-%d)"
+          git push

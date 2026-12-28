@@ -32,8 +32,13 @@ FRENCH_FILES = {
 }
 INDUSTRIES_12 = ["NoDur", "Durbl", "Manuf", "Enrgy", "Chems", "BusEq",
                  "Telcm", "Utils", "Shops", "Hlth", "Money", "Other"]
+NIFTY500_URLS = [
+    "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv",
+    "https://archives.nseindia.com/content/indices/ind_nifty500list.csv",
+    "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv",
+]
 UNIVERSE_URLS = {
-    "nifty500": "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv",
+    "nifty500": NIFTY500_URLS[0],
     "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
 }
 
@@ -116,9 +121,21 @@ def fetch_universe(name: str) -> pd.DataFrame:
     """Download today's constituents. Returns columns: ticker (Yahoo format), name."""
     if name == "nifty500":
         import urllib.request
-        req = urllib.request.Request(UNIVERSE_URLS[name], headers={"User-Agent": "Mozilla/5.0"})
-        raw = urllib.request.urlopen(req, timeout=30).read().decode()
-        df = pd.read_csv(io.StringIO(raw))
+        df, last_exc = None, None
+        for url in NIFTY500_URLS:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                raw = urllib.request.urlopen(req, timeout=30).read().decode()
+                df = pd.read_csv(io.StringIO(raw))
+                if len(df) >= 400 and "Symbol" in df:
+                    break
+                df = None
+            except Exception as exc:  # try the next mirror
+                last_exc = exc
+        if df is None:
+            snap = ROOT / "data" / "universes" / "snapshots" / "ind_nifty500list.csv"
+            print(f"[data] NIFTY 500 list not reachable ({last_exc!r}); using committed snapshot")
+            df = pd.read_csv(snap)
         return pd.DataFrame({"ticker": df["Symbol"].str.strip() + ".NS",
                              "name": df["Company Name"], "industry": df.get("Industry")})
     if name == "sp500":

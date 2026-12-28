@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install test data us india us-stocks synthetic headline paper all
+.PHONY: install test data us india us-stocks synthetic headline paper all refresh
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -31,3 +31,10 @@ paper:             ## research note -> paper/research_note.pdf (needs pandoc + L
 	soffice --headless --convert-to pdf research_note.docx >/dev/null
 
 all: test us data india us-stocks headline
+
+refresh:           ## weekly refresh: new prices -> India + US stock studies -> chart -> README
+	$(PY) scripts/download_data.py --market both
+	$(PY) scripts/run_stocks.py --market india
+	$(PY) scripts/run_stocks.py --market us
+	$(PY) scripts/make_headline.py
+	$(PY) scripts/update_readme.py

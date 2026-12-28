@@ -12,7 +12,7 @@ def save_table(df, name, floatfmt=".2f"):
     p = RESULTS / f"{name}.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(df.to_markdown(floatfmt=floatfmt) + "\n")
-    df.to_csv(RESULTS / f"{name}.csv")
+    df.round(6).to_csv(RESULTS / f"{name}.csv")
     return df
 
 
