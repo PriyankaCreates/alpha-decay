@@ -50,6 +50,9 @@ jobs:
       - name: Crash study
         run: python scripts/run_crashes.py
 
+      - name: Rebound-aware strategies
+        run: python scripts/run_rebound.py
+
       - name: Headline chart
         run: python scripts/make_headline.py
 
