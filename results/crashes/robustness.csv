@@ -1,0 +1,16 @@
+market,test,bBU,t_bBU,bear_months
+India,bear = market down over past 12m,-1.64558,-5.019224,58.0
+India,bear = market down over past 24m,-1.877173,-9.094271,43.0
+India,bear = market down over past 36m,-2.170146,-3.753274,18.0
+India,drop bear spell 2008-11 to 2009-05,-1.351475,-3.31023,
+India,drop bear spell 2009-10 to 2010-03,-1.870137,-11.050488,
+India,drop bear spell 2011-12 to 2012-02,-1.8284,-8.737462,
+India,drop bear spell 2012-04 to 2013-01,-1.917192,-8.039275,
+India,drop bear spell 2020-03 to 2020-09,-2.17711,-4.376427,
+India,drop bear spell 2026-08 to 2026-11,-1.92562,-10.519648,
+US,bear = market down over past 12m,-0.945316,-1.368692,48.0
+US,bear = market down over past 24m,-0.87942,-0.919608,33.0
+US,bear = market down over past 36m,-1.361928,-1.30113,34.0
+US,drop bear spell 2008-08 to 2010-10,-1.785878,-3.165413,
+US,drop bear spell 2023-09 to 2023-11,-1.158638,-1.133885,
+US 1949-2017 (UMD),1990-2017 only,-1.116669,-1.795999,54.0

@@ -47,6 +47,9 @@ jobs:
       - name: US stock study
         run: python scripts/run_stocks.py --market us
 
+      - name: Crash study
+        run: python scripts/run_crashes.py
+
       - name: Headline chart
         run: python scripts/make_headline.py
 
