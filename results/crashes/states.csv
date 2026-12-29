@@ -1,0 +1,10 @@
+market,state,months,share_of_months_pct,mean_pct,t_mean,vol_pct_month,worst_pct,share_of_worst_5pct_months
+India,Normal (market up over past 24m),212.0,83.137255,1.891992,4.97973,5.37838,-20.260076,38.461538
+India,"After a bear market, market falls",19.0,7.45098,5.582767,3.884257,6.084791,-9.610004,0.0
+India,"After a bear market, market rebounds",24.0,9.411765,-8.458249,-2.440232,15.584246,-59.54071,61.538462
+US,Normal (market up over past 24m),222.0,87.058824,0.476356,1.267812,5.984537,-22.490942,53.846154
+US,"After a bear market, market falls",12.0,4.705882,1.181917,0.680162,5.075329,-5.361124,0.0
+US,"After a bear market, market rebounds",21.0,8.235294,-4.723125,-1.3204,12.4017,-43.83026,46.153846
+US 1949-2017 (UMD),Normal (market up over past 24m),701.0,88.176101,0.897233,7.285525,3.418684,-25.01,60.0
+US 1949-2017 (UMD),"After a bear market, market falls",38.0,4.779874,3.11,4.029978,3.899615,-5.36,0.0
+US 1949-2017 (UMD),"After a bear market, market rebounds",56.0,7.044025,-3.353036,-3.318745,6.611163,-34.58,40.0

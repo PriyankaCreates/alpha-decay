@@ -1,0 +1,260 @@
+{
+  "common_start": "2003-09",
+  "end": "2026-11",
+  "India_market_from_index_pct": 91.0394265232975,
+  "US_market_from_index_pct": 100.0,
+  "India_bear_spells": [
+    "2008-11 to 2009-05",
+    "2009-07 to 2009-08",
+    "2009-10 to 2010-03",
+    "2011-10 to 2011-10",
+    "2011-12 to 2012-02",
+    "2012-04 to 2013-01",
+    "2013-04 to 2013-04",
+    "2013-07 to 2013-08",
+    "2020-03 to 2020-09",
+    "2026-08 to 2026-11"
+  ],
+  "US_bear_spells": [
+    "2008-08 to 2010-10",
+    "2020-04 to 2020-04",
+    "2023-05 to 2023-06",
+    "2023-09 to 2023-11"
+  ],
+  "robustness": [
+    {
+      "market": "India",
+      "test": "bear = market down over past 12m",
+      "bBU": -1.6455800938632772,
+      "t_bBU": -5.0192237347282855,
+      "bear_months": 58.0
+    },
+    {
+      "market": "India",
+      "test": "bear = market down over past 24m",
+      "bBU": -1.8771726486277913,
+      "t_bBU": -9.09427111531398,
+      "bear_months": 43.0
+    },
+    {
+      "market": "India",
+      "test": "bear = market down over past 36m",
+      "bBU": -2.170145913436486,
+      "t_bBU": -3.753273964173099,
+      "bear_months": 18.0
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2008-11 to 2009-05",
+      "bBU": -1.3514750472083785,
+      "t_bBU": -3.310230263587844,
+      "bear_months": NaN
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2009-10 to 2010-03",
+      "bBU": -1.8701374068304528,
+      "t_bBU": -11.050488347467397,
+      "bear_months": NaN
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2011-12 to 2012-02",
+      "bBU": -1.8284003296114548,
+      "t_bBU": -8.737462020452936,
+      "bear_months": NaN
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2012-04 to 2013-01",
+      "bBU": -1.9171920020219055,
+      "t_bBU": -8.039274694262636,
+      "bear_months": NaN
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2020-03 to 2020-09",
+      "bBU": -2.1771100693761913,
+      "t_bBU": -4.376427307992697,
+      "bear_months": NaN
+    },
+    {
+      "market": "India",
+      "test": "drop bear spell 2026-08 to 2026-11",
+      "bBU": -1.925619718153075,
+      "t_bBU": -10.519648411896329,
+      "bear_months": NaN
+    },
+    {
+      "market": "US",
+      "test": "bear = market down over past 12m",
+      "bBU": -0.9453162610383944,
+      "t_bBU": -1.3686916753434475,
+      "bear_months": 48.0
+    },
+    {
+      "market": "US",
+      "test": "bear = market down over past 24m",
+      "bBU": -0.8794195842057959,
+      "t_bBU": -0.9196079164437797,
+      "bear_months": 33.0
+    },
+    {
+      "market": "US",
+      "test": "bear = market down over past 36m",
+      "bBU": -1.361927632659403,
+      "t_bBU": -1.3011298134860125,
+      "bear_months": 34.0
+    },
+    {
+      "market": "US",
+      "test": "drop bear spell 2008-08 to 2010-10",
+      "bBU": -1.7858784016493119,
+      "t_bBU": -3.165413053044171,
+      "bear_months": NaN
+    },
+    {
+      "market": "US",
+      "test": "drop bear spell 2023-09 to 2023-11",
+      "bBU": -1.1586376719283555,
+      "t_bBU": -1.1338847381459967,
+      "bear_months": NaN
+    },
+    {
+      "market": "US 1949-2017 (UMD)",
+      "test": "1990-2017 only",
+      "bBU": -1.116668607530297,
+      "t_bBU": -1.7959993635721458,
+      "bear_months": 54.0
+    }
+  ],
+  "optionality": {
+    "India": {
+      "bBU": -1.8771726486277913,
+      "t_bBU": -9.09427111531398,
+      "beta_bull": -0.048465407844172914,
+      "beta_bear_up": -1.8267106451348718,
+      "beta_bear_down": 0.0504620034929195,
+      "bear_months": 43
+    },
+    "US": {
+      "bBU": -0.8794195842057959,
+      "t_bBU": -0.9196079164437797,
+      "beta_bull": -0.30564833382282536,
+      "beta_bear_up": -1.0535650905939475,
+      "beta_bear_down": -0.17414550638815154,
+      "bear_months": 33
+    },
+    "US 1949-2017 (UMD)": {
+      "bBU": -0.22138814971123907,
+      "t_bBU": -0.5437414638517457,
+      "beta_bull": 0.05116129641129783,
+      "beta_bear_up": -0.6918892951381345,
+      "beta_bear_down": -0.47050114542689536,
+      "bear_months": 94
+    }
+  },
+  "legs": {
+    "India": {
+      "crash_months": 14,
+      "winners_mean_pct": 4.392987659933912,
+      "losers_mean_pct": 24.6699854596702,
+      "share_of_loss_from_losers_rallying_pct": 121.66488206647163
+    },
+    "US": {
+      "crash_months": 16,
+      "winners_mean_pct": 1.9054699311211805,
+      "losers_mean_pct": 20.05669971522794,
+      "share_of_loss_from_losers_rallying_pct": 110.49774562817561
+    }
+  },
+  "states": {
+    "India": {
+      "Normal (market up over past 24m)": {
+        "months": 212.0,
+        "share_of_months_pct": 83.13725490196079,
+        "mean_pct": 1.8919924282893168,
+        "t_mean": 4.9797297726402,
+        "vol_pct_month": 5.378379610374397,
+        "worst_pct": -20.260075523647593,
+        "share_of_worst_5pct_months": 38.46153846153847
+      },
+      "After a bear market, market falls": {
+        "months": 19.0,
+        "share_of_months_pct": 7.450980392156863,
+        "mean_pct": 5.5827668313293035,
+        "t_mean": 3.8842573902382163,
+        "vol_pct_month": 6.084790560172218,
+        "worst_pct": -9.61000383172656,
+        "share_of_worst_5pct_months": 0.0
+      },
+      "After a bear market, market rebounds": {
+        "months": 24.0,
+        "share_of_months_pct": 9.411764705882353,
+        "mean_pct": -8.458248803212848,
+        "t_mean": -2.440232373074122,
+        "vol_pct_month": 15.58424624156108,
+        "worst_pct": -59.54070952795091,
+        "share_of_worst_5pct_months": 61.53846153846154
+      }
+    },
+    "US": {
+      "Normal (market up over past 24m)": {
+        "months": 222.0,
+        "share_of_months_pct": 87.05882352941177,
+        "mean_pct": 0.4763561313357773,
+        "t_mean": 1.267812213819617,
+        "vol_pct_month": 5.984537259074847,
+        "worst_pct": -22.49094206632365,
+        "share_of_worst_5pct_months": 53.84615384615385
+      },
+      "After a bear market, market falls": {
+        "months": 12.0,
+        "share_of_months_pct": 4.705882352941177,
+        "mean_pct": 1.1819168797406887,
+        "t_mean": 0.6801624779063449,
+        "vol_pct_month": 5.075329019218917,
+        "worst_pct": -5.361123893675871,
+        "share_of_worst_5pct_months": 0.0
+      },
+      "After a bear market, market rebounds": {
+        "months": 21.0,
+        "share_of_months_pct": 8.235294117647058,
+        "mean_pct": -4.723124661673205,
+        "t_mean": -1.3203995771937822,
+        "vol_pct_month": 12.401700194306283,
+        "worst_pct": -43.83025985944096,
+        "share_of_worst_5pct_months": 46.15384615384615
+      }
+    },
+    "US 1949-2017 (UMD)": {
+      "Normal (market up over past 24m)": {
+        "months": 701.0,
+        "share_of_months_pct": 88.17610062893083,
+        "mean_pct": 0.8972325249643365,
+        "t_mean": 7.285524895599027,
+        "vol_pct_month": 3.418684381683864,
+        "worst_pct": -25.009999999999998,
+        "share_of_worst_5pct_months": 60.0
+      },
+      "After a bear market, market falls": {
+        "months": 38.0,
+        "share_of_months_pct": 4.779874213836479,
+        "mean_pct": 3.109999999999999,
+        "t_mean": 4.029977654514302,
+        "vol_pct_month": 3.89961467257915,
+        "worst_pct": -5.36,
+        "share_of_worst_5pct_months": 0.0
+      },
+      "After a bear market, market rebounds": {
+        "months": 56.0,
+        "share_of_months_pct": 7.044025157232705,
+        "mean_pct": -3.3530357142857135,
+        "t_mean": -3.3187448803736848,
+        "vol_pct_month": 6.611162989325598,
+        "worst_pct": -34.58,
+        "share_of_worst_5pct_months": 40.0
+      }
+    }
+  }
+}

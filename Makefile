@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install test data us india us-stocks synthetic headline paper all refresh
+.PHONY: install test data us india us-stocks synthetic headline crashes paper all refresh
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -23,6 +23,9 @@ us-stocks:         ## US stock-level study (needs `make data`)
 synthetic:         ## engine dry run on a simulated market with planted momentum
 	$(PY) scripts/run_stocks.py --market synthetic --quick
 
+crashes:           ## India vs US momentum crash anatomy (needs `make data`)
+	$(PY) scripts/run_crashes.py
+
 headline:
 	$(PY) scripts/make_headline.py
 
@@ -30,11 +33,12 @@ paper:             ## research note -> paper/research_note.pdf (needs pandoc + L
 	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
 	soffice --headless --convert-to pdf research_note.docx >/dev/null
 
-all: test us data india us-stocks headline
+all: test us data india us-stocks crashes headline
 
 refresh:           ## weekly refresh: new prices -> India + US stock studies -> chart -> README
 	$(PY) scripts/download_data.py --market both
 	$(PY) scripts/run_stocks.py --market india
 	$(PY) scripts/run_stocks.py --market us
+	$(PY) scripts/run_crashes.py
 	$(PY) scripts/make_headline.py
 	$(PY) scripts/update_readme.py

@@ -1,6 +1,6 @@
 # Alpha Decay
 
-[![Weekly refresh](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml/badge.svg)](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml) ![Last refreshed](https://img.shields.io/badge/last%20refreshed-2026--12--28-blue) ![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
+[![Weekly refresh](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml/badge.svg)](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml) ![Last refreshed](https://img.shields.io/badge/last%20refreshed-2026--12--28-blue) ![Tests](https://img.shields.io/badge/tests-28%20passing-brightgreen)
 
 **How fast does a famous edge fade? Does stock momentum still pay once you count real trading costs, check what happened after the paper came out, and stop fooling yourself with overfitting? And can machine learning beat it? A head-to-head of India and the US.**
 
@@ -25,6 +25,7 @@
 3. **ML does not beat plain momentum in India after costs.** Ridge and gradient boosting, trained walk-forward with purged and embargoed cross-validation, find some signal (rank IC about 0.04), but they trade about twice as much. After costs ridge earns a Sharpe ratio of about -0.1 and boosting about -0.2 to -0.4, against 0.33 for plain momentum. Smoothing the ML signal to cut turnover helps (0.05 to 0.10) but does not close the gap. In US large caps the smoothed model reaches about 0.2, but its deflated Sharpe ratio stays below 0.45, so it is not distinguishable from luck.
 4. **Crashes are partly predictable, and simple rules beat ML at managing them.** Momentum loses 3.3% a month on average when a bear market rebounds (vs +0.9% in normal times). Out of sample since 1961, a crash classifier reaches an AUC of only 0.58 to 0.59, while plain volatility scaling lifts UMD's Sharpe from 0.55 to 0.73 and halves the worst drawdown (from -58% to -29%). In India, the same rule cuts the worst drawdown from -81% to -61%.
 5. **Searching over parameters inflates results.** Across 16 industry-momentum variants, the best one has a probabilistic Sharpe ratio of 0.996, but a deflated Sharpe ratio of 0.74 once you account for the 16 tries. The probability of backtest overfitting is 0.15.
+6. **Momentum crashes are a rebound problem, and it is sharper in India.** After a bear market (market down over the past 24 months), Indian momentum earns +5.6% a month if the market keeps falling and loses 8.5% a month if it rebounds. Those rebound months are 9% of the sample but 62% of its worst months. Measured as a market beta in rebounds after bear markets, Indian momentum sits at -1.8 (t = -9) against -1.1 for US large caps over the same 2003-2026 window. In both markets it is the losers rallying, not the winners falling, that does the damage. India's 2008-09 crash (-79%) took 8.4 years to recover; the US one never has.
 
 Every number above comes from code in this repo, run on real data. Stock-level results use completed months only (through November 2026 at the first run). The findings and tables below describe that run; the headline chart and the table at the top refresh weekly. See [What ran on what data](#what-ran-on-what-data).
 
@@ -145,6 +146,37 @@ Sixteen industry-momentum variants (formation 3/6/9/12 months by holding 1/3/6/1
 
 ![Parameter grid](figures/us_industry_grid.png)
 
+### 6. Momentum crashes: India vs US
+
+Same data, a sharper question: how deep and how long do momentum crashes run in each market, and what sets them off? Gross decile long-short returns, 2003-2026 for both markets, with the 1949-2017 US factor for a long-run view (`make crashes`, results in `results/crashes/`).
+
+![Momentum by market state, India vs US](figures/crashes_india_vs_us.png)
+
+| Mean momentum return, % a month | India 2003-26 | US large caps 2003-26 | US factor 1949-2017 |
+|---|---:|---:|---:|
+| Normal times (market up over past 24 months) | +1.9 | +0.5 | +0.9 |
+| After a bear market, market keeps falling | **+5.6** | +1.2 | +3.1 |
+| After a bear market, market rebounds | **-8.5** | -4.7 | -3.4 |
+| Share of the worst 5% of months that are rebounds after a bear market | 62% | 46% | 40% |
+
+The Daniel and Moskowitz (2016) regression puts a number on this. After bear markets, momentum behaves like a short call on the market: its market beta in rebound months is -1.8 in India (t = -9.1 on the extra rebound term) against -1.1 in US large caps (t = -0.9) and -0.7 for the US factor since 1949. The legs show where the damage comes from: in the worst months, Indian losers gain 25% on average while winners gain 4%, so the short leg explains more than all of the loss (122%; US 111%).
+
+![Drawdowns](figures/crashes_drawdowns.png)
+
+| Crash (peak to trough) | Depth | Months to trough | Months to recover |
+|---|---:|---:|---:|
+| India, Jan 2008 to Aug 2009 | -79% | 19 | 101 (Jan 2018) |
+| India, Mar 2020 to Feb 2021 | -35% | 11 | 10 |
+| US large caps, Jun 2008 on | -75% | | not yet recovered |
+| US factor, Nov 2008 to Sep 2009 | -58% | 10 | not recovered by Mar 2017 |
+
+**What the sample can and cannot support.** India has 43 bear-market months in about four independent episodes (2008-10, 2011-13, 2020, a shallow one in 2026), so this is a small sample:
+
+- The India result holds with 12- or 36-month bear definitions (rebound term -1.6 and -2.2, both t below -3.7) and survives dropping the 2008-09 spell entirely (-1.35, t = -3.3). It is not just May 2009, when the market rose 34% and momentum lost 60%.
+- The US large-cap estimate is imprecise (t = -0.9) because the US has had only one deep bear market since 2003, so "sharper in India" rests on India's estimate being large and well measured, not on a precise US one.
+- Survivorship matters most here. Today's index members include losers that later recovered, which inflates the loser rallies that drive crashes. True crashes in a point-in-time universe may be milder, in both markets.
+- "Rebound" is defined after the fact (the market rose that month). What is knowable in advance is the bear-market state, and in that state India's momentum return is a near coin-flip between +5.6% and -8.5%, which is why volatility scaling helps (section 4).
+
 ## Limitations and where it breaks
 
 - **Survivorship bias.** Stock-level universes are *today's* NIFTY 500 and US large caps. The equal-weight India universe returns 26% a year against 13.5% for the NIFTY 500 index over the same months, which shows how much survivors flatter long-only numbers. Long-short results are less affected, but the direction of the bias is not certain: missing delisted losers can flatter or hurt the short leg. A point-in-time membership file plugs straight into the code (`membership` mask, delisting returns default to -30%).
@@ -158,12 +190,13 @@ Sixteen industry-momentum variants (formation 3/6/9/12 months by holding 1/3/6/1
 
 ```bash
 pip install -r requirements.txt
-make test        # 24 unit tests, including a synthetic market with planted momentum
+make test        # 28 unit tests, including a synthetic market with planted momentum
 make us          # US factor-level study (Ken French data)
 make data        # download NIFTY 500 + US large-cap daily prices (Yahoo Finance)
 make india       # India stock-level study
 make us-stocks   # US stock-level study
 make headline    # figures/headline.png
+make crashes     # India vs US crash anatomy (results/crashes/)
 make paper       # paper/research_note.pdf (needs pandoc and LibreOffice)
 make refresh     # what the weekly GitHub Action runs (pinned: requirements-lock.txt): data, India, US stocks, chart, README
 ```
@@ -179,6 +212,7 @@ src/alphadecay/
   costs.py        US and India cost models, break-even costs
   ml.py           walk-forward training, purged and embargoed K-fold CV
   crash.py        crash state variables, crash classifiers, exposure rules
+  episodes.py     drawdown episodes, market states, rebound-beta regression
   evaluation.py   Sharpe, NW t-stats, alphas, PSR, deflated Sharpe, PBO (CSCV)
   data.py         Ken French, NSE and Yahoo loaders, liquidity buckets, circuit flags
   synthetic.py    simulated markets with known momentum, for tests
