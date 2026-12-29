@@ -1,6 +1,6 @@
 # Alpha Decay
 
-[![Weekly refresh](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml/badge.svg)](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml) ![Last refreshed](https://img.shields.io/badge/last%20refreshed-2026--12--28-blue) ![Tests](https://img.shields.io/badge/tests-28%20passing-brightgreen)
+[![Weekly refresh](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml/badge.svg)](https://github.com/PriyankaCreates/alpha-decay/actions/workflows/refresh.yml) ![Last refreshed](https://img.shields.io/badge/last%20refreshed-2026--12--28-blue) ![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)
 
 **How fast does a famous edge fade? Does stock momentum still pay once you count real trading costs, check what happened after the paper came out, and stop fooling yourself with overfitting? And can machine learning beat it? A head-to-head of India and the US.**
 
@@ -26,6 +26,7 @@
 4. **Crashes are partly predictable, and simple rules beat ML at managing them.** Momentum loses 3.3% a month on average when a bear market rebounds (vs +0.9% in normal times). Out of sample since 1961, a crash classifier reaches an AUC of only 0.58 to 0.59, while plain volatility scaling lifts UMD's Sharpe from 0.55 to 0.73 and halves the worst drawdown (from -58% to -29%). In India, the same rule cuts the worst drawdown from -81% to -61%.
 5. **Searching over parameters inflates results.** Across 16 industry-momentum variants, the best one has a probabilistic Sharpe ratio of 0.996, but a deflated Sharpe ratio of 0.74 once you account for the 16 tries. The probability of backtest overfitting is 0.15.
 6. **Momentum crashes are a rebound problem, and it is sharper in India.** After a bear market (market down over the past 24 months), Indian momentum earns +5.6% a month if the market keeps falling and loses 8.5% a month if it rebounds. Those rebound months are 9% of the sample but 62% of its worst months. Measured as a market beta in rebounds after bear markets, Indian momentum sits at -1.8 (t = -9) against -1.1 for US large caps over the same 2003-2026 window. In both markets it is the losers rallying, not the winners falling, that does the damage. India's 2008-09 crash (-79%) took 8.4 years to recover; the US one never has.
+7. **A simple, no-fit rule turns the crash finding into a better strategy in India.** Cutting momentum to zero when the market is in a bear state and volatile (and to half in a calmer bear state) raises India's net Sharpe ratio from 0.33 to 0.73 over 2006-2026 and shrinks the worst drawdown from -81% to -33%, using only information known at the time. Most of that gain is sidestepping the 2009 rebound: outside 2008-09 the improvement is 0.68 to 0.76. Hedging the loser leg with a short index position in bear markets does better outside the crisis (0.89). The same rule lifts the US factor from 0.62 to 0.85 over 1951-2017.
 
 Every number above comes from code in this repo, run on real data. Stock-level results use completed months only (through November 2026 at the first run). The findings and tables below describe that run; the headline chart and the table at the top refresh weekly. See [What ran on what data](#what-ran-on-what-data).
 
@@ -177,6 +178,41 @@ The Daniel and Moskowitz (2016) regression puts a number on this. After bear mar
 - Survivorship matters most here. Today's index members include losers that later recovered, which inflates the loser rallies that drive crashes. True crashes in a point-in-time universe may be milder, in both markets.
 - "Rebound" is defined after the fact (the market rose that month). What is knowable in advance is the bear-market state, and in that state India's momentum return is a near coin-flip between +5.6% and -8.5%, which is why volatility scaling helps (section 4).
 
+### 7. Rebound-aware momentum: turning the crash finding into a strategy
+
+If crashes come from rebounds after bear markets, cut momentum when one is likely. Every rule below sets next month's exposure from data known at the end of this month, is net of trading costs, and pays for each change in exposure (about 50 bp one-way per unit in India, 19 bp in US large caps, 10 bp for the US factor). `make rebound`, results in `results/rebound/`.
+
+- **Volatility scaled:** scale to a constant volatility (Barroso and Santa-Clara, 2015).
+- **Half exposure in bear markets:** hold half the book while the market is down over the past 24 months.
+- **Bear market + high volatility cut:** hold nothing when the market is in a bear state *and* its 6-month volatility is above its long-run median, half in a calmer bear state, full otherwise. No parameters are fitted.
+- **Hedge losers with index in bear markets:** keep the winners but short the market index (e.g. NIFTY futures) instead of the losers whose rallies cause the crashes.
+- **Dynamic (walk-forward fit):** Daniel and Moskowitz (2016), re-estimated each month on past data only. It needs five years of history to fit, so in India it can only start in 2010.
+
+![Rebound-aware momentum](figures/rebound_strategies.png)
+
+| India, Feb 2006 to Nov 2026 (net) | Sharpe | Max drawdown | Worst month | Sharpe outside 2008-09 | Sharpe since 2010 | Alpha vs plain (t) |
+|---|---:|---:|---:|---:|---:|---:|
+| Plain momentum | 0.33 | -81% | -60% | 0.68 | 0.76 | |
+| Volatility scaled | 0.61 | -55% | -39% | 0.75 | 0.81 | 9.6% (2.1) |
+| Half exposure in bear markets | 0.54 | -55% | -30% | 0.77 | 0.88 | 4.7% (2.5) |
+| **Bear market + high volatility cut** | **0.73** | **-33%** | **-21%** | 0.76 | 0.88 | 8.8% (2.2) |
+| Hedge losers with index in bear markets | 0.72 | -46% | -25% | **0.89** | **1.03** | 8.4% (3.1) |
+
+| Sharpe ratio (net) | Plain | Vol scaled | Bear + high vol cut | Hedge losers | Dynamic |
+|---|---:|---:|---:|---:|---:|
+| India, Sep 2010 to Nov 2026 (dynamic can run) | 0.75 | 0.79 | 0.86 | **1.00** | 0.77 |
+| US large caps, Jul 2003 to Nov 2026 | -0.04 | 0.12 | 0.17 | **0.22** | |
+| US factor, Jun 1951 to Mar 2017 | 0.62 | 0.80 | **0.85** | | 0.84 (from 1956) |
+
+What holds up and what doesn't:
+
+- **The drawdown cut is mostly 2009.** In India the bear-and-volatile rule avoids almost all of the May 2009 crash; outside 2008-09 the maximum drawdowns of all rules are similar (about -33% to -40%) and the Sharpe gains are modest (0.68 to 0.76). The loser hedge keeps its edge outside the crisis (0.89) and since 2010 (1.03 vs 0.76).
+- **The US factor is the best out-of-sample check.** Over 1951-2017, with crashes in several decades, the same rule raises the Sharpe ratio from 0.62 to 0.85 and halves the maximum drawdown (-58% to -27%), and it still helps outside 2008-09 (0.76 to 0.87).
+- **US large caps stay weak.** Every rule improves on plain momentum, but none earns a Sharpe ratio above 0.22, and none has a deflated Sharpe ratio above 0.7.
+- **Few Indian bear markets.** India's window has 43 bear-market months in about four episodes, so each rule's record rests on a handful of events.
+- **Design look-ahead.** The rules use no fitted parameters, but the idea that crashes follow bear markets was published after 2009 (Daniel and Moskowitz, 2016). A rule inspired by 2009 that avoids 2009 is not a fully independent test; the pre-2008 US factor history is the cleaner evidence.
+- **The hedge assumes index futures**, which are liquid in India (NIFTY) and the US; their basis and roll costs are approximated by a 2 bp a year charge.
+
 ## Limitations and where it breaks
 
 - **Survivorship bias.** Stock-level universes are *today's* NIFTY 500 and US large caps. The equal-weight India universe returns 26% a year against 13.5% for the NIFTY 500 index over the same months, which shows how much survivors flatter long-only numbers. Long-short results are less affected, but the direction of the bias is not certain: missing delisted losers can flatter or hurt the short leg. A point-in-time membership file plugs straight into the code (`membership` mask, delisting returns default to -30%).
@@ -190,13 +226,14 @@ The Daniel and Moskowitz (2016) regression puts a number on this. After bear mar
 
 ```bash
 pip install -r requirements.txt
-make test        # 28 unit tests, including a synthetic market with planted momentum
+make test        # 32 unit tests, including a synthetic market with planted momentum
 make us          # US factor-level study (Ken French data)
 make data        # download NIFTY 500 + US large-cap daily prices (Yahoo Finance)
 make india       # India stock-level study
 make us-stocks   # US stock-level study
 make headline    # figures/headline.png
 make crashes     # India vs US crash anatomy (results/crashes/)
+make rebound     # rebound-aware momentum strategies (results/rebound/)
 make paper       # paper/research_note.pdf (needs pandoc and LibreOffice)
 make refresh     # what the weekly GitHub Action runs (pinned: requirements-lock.txt): data, India, US stocks, chart, README
 ```
@@ -213,6 +250,7 @@ src/alphadecay/
   ml.py           walk-forward training, purged and embargoed K-fold CV
   crash.py        crash state variables, crash classifiers, exposure rules
   episodes.py     drawdown episodes, market states, rebound-beta regression
+  rebound.py      exposure rules that cut momentum before rebounds (no look-ahead)
   evaluation.py   Sharpe, NW t-stats, alphas, PSR, deflated Sharpe, PBO (CSCV)
   data.py         Ken French, NSE and Yahoo loaders, liquidity buckets, circuit flags
   synthetic.py    simulated markets with known momentum, for tests
