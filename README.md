@@ -234,7 +234,7 @@ make us-stocks   # US stock-level study
 make headline    # figures/headline.png
 make crashes     # India vs US crash anatomy (results/crashes/)
 make rebound     # rebound-aware momentum strategies (results/rebound/)
-make paper       # paper/research_note.pdf (needs pandoc and LibreOffice)
+make paper       # paper/research_note.pdf (needs pandoc and LaTeX)
 make refresh     # what the weekly GitHub Action runs (pinned: requirements-lock.txt): data, India, US stocks, chart, README
 ```
 

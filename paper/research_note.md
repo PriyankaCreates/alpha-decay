@@ -1,8 +1,12 @@
 ---
 title: "Alpha Decay: Costs, Publication, Crashes and Machine Learning in Indian and US Momentum"
 subtitle: "Research note"
-author: "Priyanka"
-date: "December 2026"
+author:
+  - |
+    Priyanka Banik\
+    Birla Institute of Technology and Science, Pilani\
+    <https://github.com/PriyankaCreates/alpha-decay>
+date: "29 December 2026"
 abstract: |
   I rebuild cross-sectional momentum from scratch and ask whether it survives the tests a trading desk would apply: realistic market-specific trading costs, post-publication decay, crash risk, competition from machine-learning models trained strictly out of sample, and correction for the number of strategies tried. On 499 NIFTY 500 stocks (2003 to 2026), decile momentum earns a Sharpe ratio of 0.61 before and 0.35 after Indian costs, with a break-even one-way cost of 119 bp; on 345 US large caps it earns 0.12 before and 0.01 after costs. On Ken French's US momentum factor the average return falls from 0.85% to 0.41% a month after publication in 1993. Ridge and gradient-boosted models find a similar rank IC to momentum but trade twice as much, and lose to plain momentum in India after costs. Momentum crashes are only weakly predictable (AUC 0.58 to 0.59), and simple volatility scaling manages them better than an ML crash classifier, halving the US factor's maximum drawdown out of sample. Crashes are a rebound problem in both markets, but sharper in India: after bear markets, Indian momentum's market beta in rebound months is -1.8 (t = -9) against -1.1 in US large caps, and rebounds after bear markets account for 62% of its worst months. A no-fit rule that cuts momentum in volatile bear markets raises India's net Sharpe ratio from 0.33 to 0.73 and cuts its worst drawdown from -81% to -33%, mostly by sidestepping 2009.
 ---

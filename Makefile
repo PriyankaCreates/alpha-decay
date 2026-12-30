@@ -32,9 +32,10 @@ rebound:           ## rebound-aware momentum strategies (needs `make data`)
 headline:
 	$(PY) scripts/make_headline.py
 
-paper:             ## research note -> paper/research_note.pdf (needs pandoc + LibreOffice)
-	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
-	soffice --headless --convert-to pdf research_note.docx >/dev/null
+paper:             ## research note -> paper/research_note.pdf (needs pandoc + a LaTeX install)
+	cd paper && pandoc research_note.md -o research_note.pdf --resource-path=.:.. \
+		--pdf-engine=pdflatex -V documentclass=article -V fontsize=11pt \
+		-V geometry:margin=1in -M author-meta="Priyanka Banik"
 
 all: test us data india us-stocks crashes rebound headline
 
