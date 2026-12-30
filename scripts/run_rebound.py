@@ -168,11 +168,7 @@ def figure(frames):
         ax.set_title(f"{m}, out of sample {T.index[0]:%Y-%m} to {T.index[-1]:%Y-%m}", loc="left", color=TEXT)
         ax.legend(loc="upper left", fontsize=8.5)
     axes[0].set_ylabel("Growth of 1 (log scale), after costs")
-    fig.suptitle("Cutting momentum in volatile bear markets avoids the rebound crash",
-                 x=0.06, ha="left", fontsize=13, fontweight="bold", color=TEXT)
-    fig.text(0.06, 0.905, "Decile long-short, net of trading costs and of the cost of changing exposure. "
-             "Every rule uses only data known at the time.", fontsize=9, color=TEXT2)
-    fig.subplots_adjust(top=0.8, wspace=0.15)
+    fig.subplots_adjust(top=0.93, wspace=0.15)
     _save(fig, FIGS / "rebound_strategies.png")
 
 

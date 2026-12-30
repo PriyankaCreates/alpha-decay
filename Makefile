@@ -35,7 +35,7 @@ headline:
 paper:             ## research note -> paper/research_note.pdf (needs pandoc + a LaTeX install)
 	cd paper && pandoc research_note.md -o research_note.pdf --resource-path=.:.. \
 		--pdf-engine=pdflatex -V documentclass=article -V fontsize=11pt \
-		-V geometry:margin=1in -M author-meta="Priyanka Banik"
+		-V geometry:margin=1in -M author-meta="Priyanka Banik" -H preamble.tex
 
 all: test us data india us-stocks crashes rebound headline
 

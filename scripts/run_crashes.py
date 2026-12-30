@@ -156,15 +156,11 @@ def figures(data, us_long, states, common_start):
     ax.axvline(0, color=TEXT2, lw=0.8)
     ax.set_xlabel("Market return that month (%)")
     ax.set_ylabel("Momentum return that month (%)")
-    ax.set_title("After bear markets, rebounds crush momentum", loc="left", color=TEXT)
+    ax.set_title("Bear-market months", loc="left", color=TEXT)
     ax.legend(loc="upper right", fontsize=8.5)
     ax.annotate("May 2009", (34.5, -59.5), xytext=(-8, 6), textcoords="offset points", ha="right",
                 fontsize=8, color=TEXT2)
-    fig.suptitle("Momentum crashes are a rebound problem, and it is sharper in India than in the US",
-                 x=0.06, ha="left", fontsize=13, fontweight="bold", color=TEXT)
-    fig.text(0.06, 0.905, "Gross decile long-short. Bear market = market down over the past 24 months. "
-             "Lines: separate fits for falling and rising markets.", fontsize=9, color=TEXT2)
-    fig.subplots_adjust(top=0.8, wspace=0.22)
+    fig.subplots_adjust(top=0.93, wspace=0.22)
     _save(fig, FIGS / "crashes_india_vs_us.png")
 
     fig, ax = plt.subplots(figsize=(9, 3.8))
@@ -172,7 +168,7 @@ def figures(data, us_long, states, common_start):
         w = (1 + data[n]["WML"].loc[common_start:]).cumprod()
         ax.plot(w.index, (w / w.cummax() - 1) * 100, color=SERIES[j], lw=1.4, label=labels[n])
     ax.set_ylabel("Drawdown from peak (%)")
-    ax.set_title("How long momentum stays underwater after a crash", loc="left", color=TEXT)
+    ax.set_title("Momentum drawdowns", loc="left", color=TEXT)
     ax.legend(loc="center right", fontsize=8.5)
     _save(fig, FIGS / "crashes_drawdowns.png")
 
