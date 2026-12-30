@@ -41,11 +41,7 @@ def main():
         ax.text(0.99, 0.02, f"{meta['stocks']} stocks, out of sample {meta['oos_start']} to {meta['end']}",
                 transform=ax.transAxes, ha="right", fontsize=8, color=TEXT2)
     axes[0][0].set_ylabel("Growth of 1 (log scale), after costs")
-    fig.suptitle("After real trading costs, plain momentum beats ML in India. In US large caps, little works.",
-                 x=0.06, ha="left", fontsize=13, fontweight="bold", color=TEXT)
-    fig.text(0.06, 0.905, "Decile long-short, monthly rebalance, walk-forward with purged and embargoed CV. "
-             "India costs include STT, stamp duty and liquidity-tiered impact.", fontsize=9, color=TEXT2)
-    fig.subplots_adjust(top=0.82, wspace=0.08, bottom=0.22)
+    fig.subplots_adjust(top=0.93, wspace=0.08, bottom=0.22)
     _save(fig, FIGS / "headline.png")
     print("saved figures/headline.png")
 
